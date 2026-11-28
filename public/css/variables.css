@@ -1,0 +1,11 @@
+/* MedTrack Klinik Renk ve Tipografi Değişkenleri */
+:root {
+  --mt-navy: #16324f;
+  --mt-blue: #1d6fa5;
+  --mt-blue-dark: #155784;
+  --mt-bg: #f1f4f8;
+  --mt-surface: #ffffff;
+  --mt-border: #dce2ea;
+  --mt-text: #1f2937;
+  --mt-muted: #5f6c7b;
+}

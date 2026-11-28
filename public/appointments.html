@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Randevu Oluşturma &amp; Takip | MedTrack</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="/css/variables.css" rel="stylesheet">
+  <link href="/css/main.css" rel="stylesheet">
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="container py-4">
+    <div class="pb-3 mb-4 border-bottom">
+      <h1 class="h3 fw-bold mb-1">Randevu Oluşturma ve Takip</h1>
+      <p class="text-muted mb-0">Hasta ve doktor seçerek yeni randevu oluşturun. Aynı doktora aynı saatte çift randevu engellenir.</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="card">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <span id="appt-form-title">Yeni Randevu Oluştur</span>
+            <button type="button" id="appt-cancel-btn" class="btn btn-sm btn-outline-secondary d-none">İptal</button>
+          </div>
+          <div class="card-body">
+            <div id="appt-error-alert" class="alert alert-danger d-none small" role="alert"></div>
+
+            <form id="appointment-form" novalidate>
+              <input type="hidden" id="appt-id">
+
+              <div class="mb-3">
+                <label for="appt-patient" class="form-label small fw-semibold">Hasta Seçimi *</label>
+                <select id="appt-patient" class="form-select" required>
+                  <option value="">Hasta Seçiniz</option>
+                </select>
+                <div class="invalid-feedback">Lütfen bir hasta seçiniz.</div>
+              </div>
+
+              <div class="mb-3">
+                <label for="appt-doctor" class="form-label small fw-semibold">Doktor / Poliklinik *</label>
+                <select id="appt-doctor" class="form-select" required>
+                  <option value="">Doktor Seçiniz</option>
+                </select>
+                <div class="invalid-feedback">Lütfen bir doktor seçiniz.</div>
+              </div>
+
+              <div class="row g-2 mb-3">
+                <div class="col-7">
+                  <label for="appt-date" class="form-label small fw-semibold">Tarih *</label>
+                  <input type="date" id="appt-date" class="form-control" required>
+                  <div class="invalid-feedback">Geçerli bir randevu tarihi seçiniz.</div>
+                </div>
+                <div class="col-5">
+                  <label for="appt-time" class="form-label small fw-semibold">Saat *</label>
+                  <select id="appt-time" class="form-select" required>
+                    <option value="">Saat</option>
+                    <option value="09:00">09:00</option>
+                    <option value="09:30">09:30</option>
+                    <option value="10:00">10:00</option>
+                    <option value="10:30">10:30</option>
+                    <option value="11:00">11:00</option>
+                    <option value="11:30">11:30</option>
+                    <option value="13:30">13:30</option>
+                    <option value="14:00">14:00</option>
+                    <option value="14:30">14:30</option>
+                    <option value="15:00">15:00</option>
+                    <option value="15:30">15:30</option>
+                    <option value="16:00">16:00</option>
+                    <option value="16:30">16:30</option>
+                  </select>
+                  <div class="invalid-feedback">Saat seçiniz.</div>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label for="appt-complaint" class="form-label small fw-semibold">Başvuru Şikayeti / Not *</label>
+                <textarea id="appt-complaint" class="form-control" rows="3" placeholder="Muayene nedeni..." required minlength="3"></textarea>
+                <div class="invalid-feedback">Şikayet açıklaması en az 3 karakter olmalıdır.</div>
+              </div>
+
+              <div class="d-grid">
+                <button type="submit" id="appt-submit-btn" class="btn btn-primary">
+                  <i class="bi bi-calendar-plus me-1"></i>Randevuyu Kaydet
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-8">
+        <div class="card">
+          <div class="card-header">Randevu Listesi</div>
+          <div class="card-body">
+            <form id="appt-filter-form" class="row g-2 mb-3">
+              <div class="col-md-5">
+                <input type="text" id="appt-filter-search" class="form-control" placeholder="Hasta, doktor veya şikayet ara...">
+              </div>
+              <div class="col-md-3">
+                <select id="appt-filter-status" class="form-select">
+                  <option value="">Tüm Durumlar</option>
+                  <option value="Bekliyor">Bekliyor</option>
+                  <option value="Tamamlandı">Tamamlandı</option>
+                  <option value="İptal">İptal</option>
+                </select>
+              </div>
+              <div class="col-md-2">
+                <input type="date" id="appt-filter-date" class="form-control">
+              </div>
+              <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-outline-primary">Filtrele</button>
+              </div>
+            </form>
+
+            <div class="table-responsive">
+              <table class="table table-striped table-hover align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Tarih / Saat</th>
+                    <th>Hasta</th>
+                    <th>Doktor</th>
+                    <th>Durum</th>
+                    <th class="text-end">İşlemler</th>
+                  </tr>
+                </thead>
+                <tbody id="appointments-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-root"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="/js/pages/appointments.js"></script>
+</body>
+</html>

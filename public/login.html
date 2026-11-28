@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personel Girişi &amp; Kayıt | MedTrack</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="/css/variables.css" rel="stylesheet">
+  <link href="/css/main.css" rel="stylesheet">
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="container py-4">
+    <div class="pb-3 mb-4 border-bottom">
+      <h1 class="h3 fw-bold mb-1">Personel Giriş ve Kayıt İşlemleri</h1>
+      <p class="text-muted mb-0">Mevcut personel hesabıyla giriş yapabilir veya yeni kullanıcı oluşturabilirsiniz.</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="card">
+          <div class="card-header">
+            <ul class="nav nav-tabs card-header-tabs" id="authTabs" role="tablist">
+              <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="login-tab" data-bs-toggle="tab" data-bs-target="#login-pane" type="button" role="tab">
+                  Giriş Yap
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link" id="register-tab" data-bs-toggle="tab" data-bs-target="#register-pane" type="button" role="tab">
+                  Yeni Personel Kaydı
+                </button>
+              </li>
+            </ul>
+          </div>
+          <div class="card-body">
+            <div id="active-session-box" class="alert alert-success d-none" role="alert"></div>
+
+            <div class="tab-content">
+              <!-- Giriş Formu -->
+              <div class="tab-pane fade show active" id="login-pane" role="tabpanel">
+                <form id="login-form" novalidate>
+                  <div class="mb-3">
+                    <label for="login-email" class="form-label fw-semibold">E-posta Adresi</label>
+                    <input type="email" id="login-email" class="form-control" placeholder="dr.ayse@medtrack.local" required>
+                    <div class="invalid-feedback">Geçerli bir e-posta adresi giriniz.</div>
+                  </div>
+                  <div class="mb-3">
+                    <label for="login-password" class="form-label fw-semibold">Şifre</label>
+                    <input type="password" id="login-password" class="form-control" placeholder="******" required minlength="6">
+                    <div class="invalid-feedback">Şifre en az 6 karakter olmalıdır.</div>
+                  </div>
+                  <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary">Giriş Yap</button>
+                    <button type="button" id="fill-demo-btn" class="btn btn-outline-secondary btn-sm">
+                      Demo Bilgilerini Doldur
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Kayıt Formu -->
+              <div class="tab-pane fade" id="register-pane" role="tabpanel">
+                <form id="register-form" novalidate>
+                  <div class="mb-3">
+                    <label for="reg-name" class="form-label fw-semibold">Ad Soyad</label>
+                    <input type="text" id="reg-name" class="form-control" placeholder="Örn: Dr. Caner Akın" required minlength="3">
+                    <div class="invalid-feedback">Ad soyad en az 3 karakter olmalıdır.</div>
+                  </div>
+                  <div class="mb-3">
+                    <label for="reg-email" class="form-label fw-semibold">E-posta Adresi</label>
+                    <input type="email" id="reg-email" class="form-control" placeholder="personel@medtrack.local" required>
+                    <div class="invalid-feedback">Geçerli bir e-posta adresi giriniz.</div>
+                  </div>
+                  <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                      <label for="reg-role" class="form-label fw-semibold">Görev Rolü</label>
+                      <select id="reg-role" class="form-select" required>
+                        <option value="personel">Personel / Sekreter</option>
+                        <option value="doktor">Doktor</option>
+                        <option value="admin">Yönetici (Admin)</option>
+                      </select>
+                    </div>
+                    <div class="col-md-6">
+                      <label for="reg-title" class="form-label fw-semibold">Ünvan</label>
+                      <input type="text" id="reg-title" class="form-control" placeholder="Hasta Kabul" required minlength="2">
+                      <div class="invalid-feedback">Ünvan en az 2 karakter olmalıdır.</div>
+                    </div>
+                  </div>
+                  <div class="mb-3">
+                    <label for="reg-password" class="form-label fw-semibold">Şifre</label>
+                    <input type="password" id="reg-password" class="form-control" placeholder="En az 6 karakter" required minlength="6">
+                    <div class="invalid-feedback">Şifre en az 6 karakter olmalıdır.</div>
+                  </div>
+                  <div class="d-grid">
+                    <button type="submit" class="btn btn-primary">Hesabı Oluştur</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kayıtlı Personeller -->
+      <div class="col-lg-6">
+        <div class="card">
+          <div class="card-header">
+            <i class="bi bi-people me-2"></i>Kayıtlı Personel Listesi
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-bordered table-sm align-middle mb-3">
+                <thead>
+                  <tr>
+                    <th>Personel</th>
+                    <th>Rol</th>
+                    <th>E-posta</th>
+                  </tr>
+                </thead>
+                <tbody id="users-table-body"></tbody>
+              </table>
+            </div>
+            <div class="alert alert-light border mb-0 small">
+              <strong>Örnek Giriş Bilgisi:</strong> <code>dr.ayse@medtrack.local</code> &bull;
+              <strong>Şifre:</strong> <code>Klinik2026!</code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-root"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="/js/pages/login.js"></script>
+</body>
+</html>
