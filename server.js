@@ -18,7 +18,7 @@ initializeDatabase();
 
 const app = express();
 
-// Gövde ayrıştırma ve güvenlik başlıkları
+// Gelen JSON ve form verilerini okur
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(optionalAuth);

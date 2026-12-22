@@ -18,7 +18,7 @@ const fillDemoBtn = document.getElementById('fill-demo-btn');
 const activeSessionBox = document.getElementById('active-session-box');
 const usersTbody = document.getElementById('users-table-body');
 
-// Yalnızca site ici yonlendirme adreslerine izin ver
+// Yalnızca site içi yönlendirme adreslerine izin ver
 function getSafeRedirectTarget() {
   const params = new URLSearchParams(window.location.search);
   const next = params.get('next');

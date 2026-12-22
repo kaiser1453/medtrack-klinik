@@ -11,7 +11,7 @@ const {
   requireEnum
 } = require('../utils/validators');
 
-// Hasta ekleme ve guncelleme isteklerini dogrular
+// Hasta ekleme ve güncelleme isteklerini doğrular
 function parsePatientBody(body) {
   const fullName = requireText(body.full_name, 'Hasta Adı Soyadı', 3, 100);
   const identityNo = requireIdentityNo(body.identity_no);
@@ -31,7 +31,7 @@ function parsePatientBody(body) {
   return { fullName, identityNo, phone, birthDate, bloodType, chronicNotes };
 }
 
-// Hastalari arama ve kan grubu filtresine gore listeler
+// Hastaları arama ve kan grubu filtresine göre listeler
 function listPatients(req, res, next) {
   try {
     const { search, bloodType } = req.query;
@@ -89,7 +89,7 @@ function createPatient(req, res, next) {
   }
 }
 
-// Mevcut hasta kaydini gunceller
+// Mevcut hasta kaydını günceller
 function updatePatient(req, res, next) {
   try {
     const id = parseIdParam(req.params.id, 'Hasta');
@@ -122,7 +122,7 @@ function updatePatient(req, res, next) {
   }
 }
 
-// Hasta kaydini siler
+// Hasta kaydını siler
 function deletePatient(req, res, next) {
   try {
     const id = parseIdParam(req.params.id, 'Hasta');

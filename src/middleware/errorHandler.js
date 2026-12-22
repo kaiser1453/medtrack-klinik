@@ -1,4 +1,4 @@
-// Ozel hata sinifi ve merkezi Express hata yakalama katmani
+// Özel hata sınıfı ve merkezi Express hata yakalama katmanı
 
 class AppError extends Error {
   constructor(message, statusCode = 400) {
@@ -8,19 +8,19 @@ class AppError extends Error {
   }
 }
 
-// Tanimsiz API adresleri icin 404 uretir
+// Tanımsız API adresleri için 404 üretir
 function notFoundHandler(req, res, next) {
   next(new AppError(`İstenen uç nokta bulunamadı: ${req.method} ${req.originalUrl}`, 404));
 }
 
-// Tum hatalari standart JSON cevabina donusturur
+// Tüm hataları standart JSON cevabına dönüştürür
 function errorHandler(err, req, res, next) {
   let statusCode = err.statusCode || 500;
   let message = err.message || 'Sunucu tarafında beklenmeyen bir hata oluştu.';
 
   const errMsg = String((err && err.message) || '');
 
-  // SQLite benzersizlik ve yabanci anahtar hatalari
+  // SQLite benzersizlik ve yabancı anahtar hataları
   if ((err && err.code === 'SQLITE_CONSTRAINT_UNIQUE') || errMsg.includes('UNIQUE constraint failed')) {
     statusCode = 409;
     message = 'Bu kayıt benzersiz olmalıdır; aynı değerle başka bir kayıt zaten mevcut.';

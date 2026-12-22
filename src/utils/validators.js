@@ -1,6 +1,6 @@
 const { AppError } = require('../middleware/errorHandler');
 
-// Sunucu tarafi ortak girdi dogrulama fonksiyonlari
+// Sunucu tarafı ortak girdi doğrulama fonksiyonları
 
 function parseIdParam(rawId, label = 'Kayıt') {
   const id = Number(rawId);

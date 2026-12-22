@@ -1,6 +1,6 @@
 import { escapeHtml } from '../utils/validators.js';
 
-// Sag alt kosede kisa sureli bildirim gosterir
+// Sağ alt köşede kısa süreli bildirim gösterir
 export function showToast(message, type = 'success') {
   let container = document.getElementById('toast-root');
   if (!container) {

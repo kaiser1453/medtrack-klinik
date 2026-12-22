@@ -1,4 +1,4 @@
-// API istekleri ve oturum bilgisi yonetimi
+// API istekleri ve oturum bilgisi yönetimi
 
 const TOKEN_STORAGE_KEY = 'medtrack_token';
 const USER_STORAGE_KEY = 'medtrack_user';
@@ -35,7 +35,7 @@ export function clearAuthSession() {
   localStorage.removeItem(USER_STORAGE_KEY);
 }
 
-// Giris yapilmamissa sayfa icerigini gizler ve giris karti gosterir
+// Giriş yapılmamışsa sayfa içeriğini gizler ve giriş kartı gösterir
 export function enforcePageAuth(message = 'Bu sayfadaki kayıtları görüntülemek ve işlem yapmak için personel girişi yapmalısınız.') {
   if (isAuthenticated()) {
     return true;
@@ -64,7 +64,7 @@ export function enforcePageAuth(message = 'Bu sayfadaki kayıtları görüntüle
   return false;
 }
 
-// Sunucuya JSON istegi gonderir ve hata varsa Error firlatir
+// Sunucuya JSON isteği gönderir ve hata varsa Error fırlatır
 export async function apiRequest(endpoint, options = {}) {
   const { token } = getAuthSession();
   const headers = {
@@ -93,7 +93,7 @@ export async function apiRequest(endpoint, options = {}) {
     payload = null;
   }
 
-  // Token suresi dolmussa yerel oturumu temizle
+  // Token süresi dolmuşsa yerel oturumu temizle
   if (response.status === 401 && endpoint !== '/api/auth/login' && endpoint !== '/api/auth/register') {
     clearAuthSession();
   }

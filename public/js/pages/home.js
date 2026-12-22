@@ -19,10 +19,8 @@ const doctorsSummaryBody = document.getElementById('doctors-summary-body');
 
 async function loadMetaAndDoctors() {
   try {
-    const [metaRes, doctorsRes] = await Promise.all([
-      apiRequest('/api/meta'),
-      apiRequest('/api/doctors?activeOnly=true')
-    ]);
+    const metaRes = await apiRequest('/api/meta');
+    const doctorsRes = await apiRequest('/api/doctors?activeOnly=true');
 
     metaRes.data.departments.forEach((dept) => {
       departmentSelect.add(new Option(dept, dept));
@@ -142,4 +140,6 @@ resetBtn.addEventListener('click', () => {
   loadAppointments();
 });
 
-Promise.all([loadMetaAndDoctors(), loadStats(), loadAppointments()]);
+loadMetaAndDoctors();
+loadStats();
+loadAppointments();

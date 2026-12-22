@@ -3,7 +3,7 @@ const { DEPARTMENTS } = require('../config/constants');
 const { AppError } = require('../middleware/errorHandler');
 const { parseIdParam, requireText, requirePhone, requireEnum } = require('../utils/validators');
 
-// Doktor ekleme ve guncelleme isteklerini dogrular
+// Doktor ekleme ve güncelleme isteklerini doğrular
 function parseDoctorBody(body) {
   const fullName = requireText(body.full_name, 'Doktor Adı Soyadı', 3, 100);
   const department = requireEnum(body.department, DEPARTMENTS, 'Poliklinik');
@@ -15,7 +15,7 @@ function parseDoctorBody(body) {
   return { fullName, department, roomNumber, phone, workingHours, isActive };
 }
 
-// Doktorlari filtrelere gore listeler
+// Doktorları filtrelere göre listeler
 function listDoctors(req, res, next) {
   try {
     const { department, search, activeOnly } = req.query;
@@ -71,7 +71,7 @@ function createDoctor(req, res, next) {
   }
 }
 
-// Mevcut doktoru gunceller
+// Mevcut doktoru günceller
 function updateDoctor(req, res, next) {
   try {
     const id = parseIdParam(req.params.id, 'Doktor');
@@ -99,7 +99,7 @@ function updateDoctor(req, res, next) {
   }
 }
 
-// Doktor kaydini siler
+// Doktor kaydını siler
 function deleteDoctor(req, res, next) {
   try {
     const id = parseIdParam(req.params.id, 'Doktor');

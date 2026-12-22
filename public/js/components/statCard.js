@@ -1,6 +1,6 @@
 import { escapeHtml } from '../utils/validators.js';
 
-// Ana sayfadaki ozet sayi kutularini olusturur
+// Ana sayfadaki özet sayı kutularını oluşturur
 export function renderStatCard({ title, value }) {
   return `
     <div class="col-6 col-md-3">

@@ -2,9 +2,7 @@ const crypto = require('crypto');
 const { TOKEN_SECRET, TOKEN_TTL_MS } = require('../config/constants');
 const { AppError } = require('./errorHandler');
 
-/**
- * Kullanıcı bilgileri için HMAC-SHA256 imzalı oturum anahtarı oluşturur.
- */
+// Kullanıcı bilgisi ve son kullanma süresi ile HMAC-SHA256 imzalı token üretir
 function signToken(payload) {
   const tokenData = {
     ...payload,
@@ -18,9 +16,7 @@ function signToken(payload) {
   return `${encodedPayload}.${signature}`;
 }
 
-/**
- * Gelen oturum anahtarını doğrular ve payload nesnesini döner.
- */
+// Gelen token imzasını ve süresini kontrol eder
 function verifyToken(token) {
   if (!token || typeof token !== 'string' || !token.includes('.')) {
     return null;
@@ -48,9 +44,7 @@ function verifyToken(token) {
   }
 }
 
-/**
- * İstek başlığındaki Bearer token'ı okur ve geçerliyse req.user alanını doldurur.
- */
+// İstek başlığında geçerli token varsa req.user bilgisini doldurur
 function optionalAuth(req, res, next) {
   const authHeader = req.headers.authorization || '';
   if (authHeader.startsWith('Bearer ')) {
@@ -63,9 +57,7 @@ function optionalAuth(req, res, next) {
   next();
 }
 
-/**
- * Oturum açmış kullanıcı zorunluluğu getirir.
- */
+// Giriş yapmamış istekleri 401 ile durdurur
 function requireAuth(req, res, next) {
   const authHeader = req.headers.authorization || '';
   if (!authHeader.startsWith('Bearer ')) {
@@ -80,19 +72,15 @@ function requireAuth(req, res, next) {
   next();
 }
 
-/**
- * Yalnızca belirli rollere sahip kullanıcılara erişim izni verir.
- */
-function requireRole(...allowedRoles) {
-  return (req, res, next) => {
-    if (!req.user) {
-      return next(new AppError('Bu işlem için oturum açmanız gerekiyor.', 401));
-    }
-    if (!allowedRoles.includes(req.user.role)) {
-      return next(new AppError('Bu işlemi gerçekleştirmek için yetkiniz bulunmuyor.', 403));
-    }
-    next();
-  };
+// Yalnızca admin rolündeki kullanıcılara izin verir
+function requireAdmin(req, res, next) {
+  if (!req.user) {
+    return next(new AppError('Bu işlem için oturum açmanız gerekiyor.', 401));
+  }
+  if (req.user.role !== 'admin') {
+    return next(new AppError('Bu işlemi gerçekleştirmek için yönetici yetkisi gerekiyor.', 403));
+  }
+  next();
 }
 
 module.exports = {
@@ -100,5 +88,5 @@ module.exports = {
   verifyToken,
   optionalAuth,
   requireAuth,
-  requireRole
+  requireAdmin
 };

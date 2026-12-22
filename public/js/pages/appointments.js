@@ -48,10 +48,8 @@ function showInlineError(msg) {
 
 async function loadSelectOptions() {
   try {
-    const [patientsRes, doctorsRes] = await Promise.all([
-      apiRequest('/api/patients'),
-      apiRequest('/api/doctors?activeOnly=true')
-    ]);
+    const patientsRes = await apiRequest('/api/patients');
+    const doctorsRes = await apiRequest('/api/doctors?activeOnly=true');
 
     patientsRes.data.forEach((p) => {
       patientSelect.add(new Option(`${p.full_name} (${p.identity_no})`, p.id));
@@ -97,7 +95,7 @@ function renderTable() {
 
   tbody.innerHTML = appointmentsCache.map((a) => `
     <tr>
-      <td>
+      <td class="text-nowrap">
         <div class="fw-semibold">${escapeHtml(a.appointment_date)}</div>
         <small class="text-muted">${escapeHtml(a.appointment_time)}</small>
       </td>
@@ -113,7 +111,7 @@ function renderTable() {
       <td class="text-end text-nowrap">
         ${a.status === 'Bekliyor' ? `
           <button type="button" class="btn btn-sm btn-outline-success me-1" data-action="complete" data-id="${a.id}">Tamamla</button>
-          <button type="button" class="btn btn-sm btn-outline-warning me-1" data-action="cancel" data-id="${a.id}">İptal</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary me-1" data-action="cancel" data-id="${a.id}">İptal</button>
         ` : ''}
         <button type="button" class="btn btn-sm btn-outline-primary me-1" data-action="edit" data-id="${a.id}">Düzenle</button>
         <button type="button" class="btn btn-sm btn-outline-danger" data-action="delete" data-id="${a.id}">Sil</button>
@@ -248,5 +246,6 @@ filterStatus.addEventListener('change', loadAppointments);
 
 if (enforcePageAuth('Randevuları görüntülemek ve yeni randevu oluşturmak için personel girişi yapmalısınız.')) {
   dateInput.value = getTodayDate();
-  Promise.all([loadSelectOptions(), loadAppointments()]);
+  loadSelectOptions();
+  loadAppointments();
 }

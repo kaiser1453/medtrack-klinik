@@ -1,6 +1,6 @@
 import { escapeHtml } from '../utils/validators.js';
 
-// Silme islemleri icin onay penceresi acar
+// Silme işlemleri için onay penceresi açar
 export function askConfirmation({ title, message }) {
   return new Promise((resolve) => {
     const oldModal = document.getElementById('confirm-modal');

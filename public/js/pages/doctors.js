@@ -212,4 +212,5 @@ filterForm.addEventListener('submit', (e) => {
 filterDeptSelect.addEventListener('change', loadDoctors);
 
 applyDoctorWriteGuard();
-Promise.all([loadDepartments(), loadDoctors()]);
+loadDepartments();
+loadDoctors();

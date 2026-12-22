@@ -26,9 +26,9 @@ medtrack-klinik/
 │   ├── config/constants.js      # Poliklinikler, kan grupları, randevu durumları ve token sabitleri
 │   ├── database/
 │   │   ├── schema.sql           # 6 tablolu SQLite veritabanı şeması
-│   │   └── db.js                # node:sqlite bağlantısı, transaction yardımcısı ve otomatik örnek veri (seed)
+│   │   └── db.js                # node:sqlite bağlantısı ve otomatik örnek veri (seed)
 │   ├── middleware/
-│   │   ├── authMiddleware.js    # HMAC-SHA256 token oluşturma, requireAuth ve requireRole kontrolü
+│   │   ├── authMiddleware.js    # HMAC-SHA256 token oluşturma, requireAuth ve requireAdmin kontrolü
 │   │   └── errorHandler.js      # AppError sınıfı, 404 ve merkezi hata yakalayıcı
 │   ├── utils/
 │   │   ├── date.js              # Europe/Istanbul saat dilimine göre tarih üretici (localDate)
@@ -98,7 +98,7 @@ medtrack-klinik/
 ---
 
 ## 5. Hata Kontrolü ve Güvenlik Detayları
-* **Yetkilendirme ve Rol Kontrolü:** Kişisel hasta verileri, randevular, muayene notları, doktor ekleme/silme işlemleri ve geri bildirim yönetimi sunucu tarafında `requireAuth` ile korunur; kayıt formundan `admin` rolü seçilemez (`REGISTERABLE_ROLES = ['doktor', 'personel']`) ve personel listesi (`/api/auth/users`) yalnızca `admin` rolüne (`requireRole('admin')`) açıktır. Herkese açık olanlar yalnızca özet sayılar (`/api/appointments/stats`), doktor listesi (`GET /api/doctors`) ve iletişim formu gönderimidir (`POST /api/feedbacks`).
+* **Yetkilendirme ve Rol Kontrolü:** Kişisel hasta verileri, randevular, muayene notları, doktor ekleme/silme işlemleri ve geri bildirim yönetimi sunucu tarafında `requireAuth` ile korunur; kayıt formundan `admin` rolü seçilemez (`REGISTERABLE_ROLES = ['doktor', 'personel']`) ve personel listesi (`/api/auth/users`) yalnızca `admin` rolüne (`requireAdmin`) açıktır. Herkese açık olanlar yalnızca özet sayılar (`/api/appointments/stats`), doktor listesi (`GET /api/doctors`) ve iletişim formu gönderimidir (`POST /api/feedbacks`).
 * **İstemci Tarafı:** Bootstrap `is-invalid` / `invalid-feedback` sınıfları ile alan bazlı anlık hata gösterimi + `escapeHtml()` ile XSS koruması + oturumsuz erişimde temiz giriş yönlendirmesi (`enforcePageAuth`).
 * **Sunucu Tarafı:** Tüm controller'larda `validators.js` doğrulaması, geçersiz ID için `400`, yetkisiz/oturumsuz istekler için `401`/`403`, bulunamayan kayıt için `404`, çift TC veya iptalden geri alınan randevular dahil saat çakışması için `409 Conflict`, merkezi `errorHandler.js` üzerinden standart JSON hata yanıtları.
 * **Saat Dilimi ve Geliştirme Notu:** Türkiye saatinde gece 00:00–03:00 arası UTC kaymasını önlemek için `src/utils/date.js` (`Europe/Istanbul`) kullanılmıştır. Başlangıçta `better-sqlite3` paketi Windows'ta C++ derleyicisi gerektirdiği için Node.js 22+ yerleşik `node:sqlite` modülüne geçilmiştir.

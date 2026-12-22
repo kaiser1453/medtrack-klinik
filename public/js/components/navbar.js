@@ -10,7 +10,7 @@ const NAV_ITEMS = [
   { href: '/contact-feedback.html', label: 'İletişim', key: 'feedback' }
 ];
 
-// Ust menuyu tum sayfalarda ayni sekilde olusturur
+// Üst menüyü tüm sayfalarda aynı şekilde oluşturur
 export function renderNavbar(activeKey) {
   const container = document.getElementById('navbar-root');
   if (!container) return;

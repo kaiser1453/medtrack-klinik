@@ -5,7 +5,7 @@ const { AppError } = require('../middleware/errorHandler');
 const { signToken } = require('../middleware/authMiddleware');
 const { requireText, requireEmail, requireEnum } = require('../utils/validators');
 
-// Personel girisi yapar
+// Personel girişi yapar
 function login(req, res, next) {
   try {
     const email = requireEmail(req.body.email);
@@ -38,7 +38,7 @@ function login(req, res, next) {
   }
 }
 
-// Yeni doktor veya personel hesabi acar
+// Yeni doktor veya personel hesabı açar
 function register(req, res, next) {
   try {
     const fullName = requireText(req.body.full_name, 'Ad Soyad', 3, 100);
@@ -85,7 +85,7 @@ function register(req, res, next) {
   }
 }
 
-// Giris yapan kullanicinin bilgilerini dondurur
+// Giriş yapan kullanıcının bilgilerini döndürür
 function getMe(req, res) {
   res.json({
     success: true,
@@ -99,7 +99,7 @@ function getMe(req, res) {
   });
 }
 
-// Kayitli personelleri sifre olmadan listeler
+// Kayıtlı personelleri şifre olmadan listeler
 function listUsers(req, res, next) {
   try {
     const users = db.prepare(`

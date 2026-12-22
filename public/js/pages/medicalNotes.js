@@ -184,5 +184,6 @@ filterForm.addEventListener('submit', (e) => {
 });
 
 if (enforcePageAuth('Muayene ve reçete notlarını görüntülemek ve eklemek için personel girişi yapmalısınız.')) {
-  Promise.all([loadEligibleAppointments(), loadNotes()]);
+  loadEligibleAppointments();
+  loadNotes();
 }

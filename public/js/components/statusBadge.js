@@ -1,6 +1,6 @@
 import { escapeHtml } from '../utils/validators.js';
 
-// Durum metnine gore Bootstrap rozeti dondurur
+// Durum metnine göre Bootstrap rozeti döndürür
 export function renderStatusBadge(status) {
   const colorMap = {
     Bekliyor: 'bg-warning text-dark',

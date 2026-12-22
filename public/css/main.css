@@ -1,4 +1,4 @@
-/* Genel sayfa duzeni */
+/* Genel sayfa düzeni */
 body {
   background-color: #f8f9fa;
   min-height: 100vh;
@@ -10,32 +10,32 @@ main {
   flex: 1;
 }
 
-/* Aktif menu baglantisi */
+/* Aktif menü bağlantısı */
 .navbar .nav-link.active {
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
-/* Tablo hizalamasi */
+/* Tablo hizalaması */
 .table td,
 .table th {
   vertical-align: middle;
 }
 
-/* Bos liste mesaji */
+/* Boş liste mesajı */
 .empty-box {
   padding: 1.5rem;
   text-align: center;
   color: #6c757d;
 }
 
-/* Degerlendirme yildizlari */
+/* Değerlendirme yıldızları */
 .rating-stars {
   color: #d97706;
 }
 
-/* Alt bilgi alani */
+/* Alt bilgi alanı */
 footer {
   background-color: #ffffff;
   border-top: 1px solid #dee2e6;

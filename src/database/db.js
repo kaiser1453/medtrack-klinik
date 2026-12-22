@@ -14,35 +14,10 @@ if (!fs.existsSync(dataDir)) {
 const dbPath = path.join(dataDir, 'medtrack.db');
 const db = new SqliteDatabase(dbPath);
 
-// Foreign key bütünlüğünü ve eşzamanlı okuma performansını etkinleştir
+// Tablolar arası yabancı anahtar kontrolünü açar
 db.exec('PRAGMA foreign_keys = ON;');
-db.exec('PRAGMA journal_mode = WAL;');
 
-/**
- * node:sqlite için işlem (transaction) yardımcı metodu.
- */
-db.transaction = function createTransaction(fn) {
-  return (...args) => {
-    db.exec('BEGIN IMMEDIATE;');
-    try {
-      const result = fn(...args);
-      db.exec('COMMIT;');
-      return result;
-    } catch (err) {
-      try {
-        db.exec('ROLLBACK;');
-      } catch {
-        // Zaten rollback edildiyse yoksay
-      }
-      throw err;
-    }
-  };
-};
-
-/**
- * Veritabanı tablolarını oluşturur ve sistem boşsa örnek başlangıç verilerini yükler.
- * Ücretsiz barındırma platformlarında yeniden başlatma sonrası sitenin dolu açılmasını sağlar.
- */
+// Veritabanı tablolarını oluşturur ve boşsa örnek verileri ekler
 function initializeDatabase() {
   const schemaPath = path.join(__dirname, 'schema.sql');
   const schemaSql = fs.readFileSync(schemaPath, 'utf8');
@@ -51,16 +26,12 @@ function initializeDatabase() {
   seedInitialData();
 }
 
-/**
- * Tarih üretici yardımcı: bugünden offset gün sonrasını Türkiye saatine göre YYYY-MM-DD döner.
- */
+// Bugünden itibaren gün farkına göre YYYY-MM-DD tarih döndürür
 function getRelativeDate(offsetDays) {
   return localDate(offsetDays);
 }
 
-/**
- * Tablolar boşsa örnek personel, doktor, hasta, randevu, muayene notu ve geri bildirim ekler.
- */
+// İlk çalıştırmada tablolar boşsa örnek kayıtları yükler
 function seedInitialData() {
   const userCount = db.prepare('SELECT COUNT(*) AS count FROM users').get().count;
   if (userCount === 0) {

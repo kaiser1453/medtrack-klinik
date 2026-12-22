@@ -76,7 +76,7 @@ function renderPatientsTable() {
         <small class="text-muted">${escapeHtml(p.chronic_notes || 'Kronik not yok')}</small>
       </td>
       <td><code>${escapeHtml(p.identity_no)}</code></td>
-      <td>
+      <td class="text-nowrap">
         <div>${escapeHtml(p.phone)}</div>
         <small class="text-muted">D.T: ${escapeHtml(p.birth_date)}</small>
       </td>
@@ -196,5 +196,6 @@ filterForm.addEventListener('submit', (e) => {
 filterBloodSelect.addEventListener('change', loadPatients);
 
 if (enforcePageAuth('Hasta kayıtlarını görüntülemek ve işlem yapmak için personel girişi yapmalısınız.')) {
-  Promise.all([loadBloodTypes(), loadPatients()]);
+  loadBloodTypes();
+  loadPatients();
 }

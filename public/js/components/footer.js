@@ -1,4 +1,4 @@
-// Alt bilgi alanini olusturur
+// Alt bilgi alanını oluşturur
 export function renderFooter() {
   const container = document.getElementById('footer-root');
   if (!container) return;

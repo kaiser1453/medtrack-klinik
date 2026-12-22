@@ -18,7 +18,7 @@ const NOTE_SELECT = `
   INNER JOIN doctors d ON d.id = a.doctor_id
 `;
 
-// Muayene notlarini listeler
+// Muayene notlarını listeler
 function listNotes(req, res, next) {
   try {
     const { search, patientId } = req.query;
@@ -48,7 +48,7 @@ function listNotes(req, res, next) {
   }
 }
 
-// Randevuya not ekler ve bekleyen randevuyu Tamamlandi yapar
+// Randevuya not ekler ve bekleyen randevuyu Tamamlandı yapar
 function createNote(req, res, next) {
   try {
     const appointmentId = parseIdParam(req.body.appointment_id, 'Randevu');
@@ -74,7 +74,9 @@ function createNote(req, res, next) {
 
     const recordedBy = req.user ? req.user.full_name : appointment.doctor_name;
 
-    const createTx = db.transaction(() => {
+    let newId;
+    db.exec('BEGIN');
+    try {
       const result = db.prepare(`
         INSERT INTO medical_notes (appointment_id, diagnosis, prescription, doctor_notes, recorded_by)
         VALUES (?, ?, ?, ?, ?)
@@ -83,10 +85,17 @@ function createNote(req, res, next) {
       if (appointment.status === 'Bekliyor') {
         db.prepare("UPDATE appointments SET status = 'Tamamlandı' WHERE id = ?").run(appointmentId);
       }
-      return result.lastInsertRowid;
-    });
+      newId = result.lastInsertRowid;
+      db.exec('COMMIT');
+    } catch (txErr) {
+      try {
+        db.exec('ROLLBACK');
+      } catch {
+        // Rollback zaten yapılmışsa yoksay
+      }
+      throw txErr;
+    }
 
-    const newId = createTx();
     const created = db.prepare(`${NOTE_SELECT} WHERE n.id = ?`).get(newId);
 
     res.status(201).json({
@@ -99,7 +108,7 @@ function createNote(req, res, next) {
   }
 }
 
-// Muayene notunu gunceller
+// Muayene notunu günceller
 function updateNote(req, res, next) {
   try {
     const id = parseIdParam(req.params.id, 'Muayene Notu');

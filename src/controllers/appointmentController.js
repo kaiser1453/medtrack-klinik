@@ -4,7 +4,7 @@ const { AppError } = require('../middleware/errorHandler');
 const { localDate } = require('../utils/date');
 const { parseIdParam, requireText, requireDate, requireTime, requireEnum } = require('../utils/validators');
 
-// Randevu sorgularinda kullanilan ortak JOIN ifadesi
+// Randevu sorgularında kullanılan ortak JOIN ifadesi
 const APPOINTMENT_SELECT = `
   SELECT a.*,
          p.full_name AS patient_name,
@@ -18,7 +18,7 @@ const APPOINTMENT_SELECT = `
   INNER JOIN doctors d ON d.id = a.doctor_id
 `;
 
-// Ana sayfa ozet sayilarini dondurur
+// Ana sayfa özet sayılarını döndürür
 function getDashboardStats(req, res, next) {
   try {
     const today = localDate();
@@ -47,7 +47,7 @@ function getDashboardStats(req, res, next) {
   }
 }
 
-// Randevulari filtrelere gore listeler
+// Randevuları filtrelere göre listeler
 function listAppointments(req, res, next) {
   try {
     const { date, department, status, search } = req.query;
@@ -85,7 +85,7 @@ function listAppointments(req, res, next) {
   }
 }
 
-// Yeni randevu ekler ve cakisma kontrolu yapar
+// Yeni randevu ekler ve çakışma kontrolü yapar
 function createAppointment(req, res, next) {
   try {
     const patientId = parseIdParam(req.body.patient_id, 'Hasta');
@@ -141,7 +141,7 @@ function createAppointment(req, res, next) {
   }
 }
 
-// Randevu bilgilerini gunceller
+// Randevu bilgilerini günceller
 function updateAppointment(req, res, next) {
   try {
     const id = parseIdParam(req.params.id, 'Randevu');
@@ -187,7 +187,7 @@ function updateAppointment(req, res, next) {
   }
 }
 
-// Yalnizca randevu durumunu gunceller
+// Yalnızca randevu durumunu günceller
 function updateAppointmentStatus(req, res, next) {
   try {
     const id = parseIdParam(req.params.id, 'Randevu');
@@ -224,7 +224,7 @@ function updateAppointmentStatus(req, res, next) {
   }
 }
 
-// Randevu kaydini siler
+// Randevu kaydını siler
 function deleteAppointment(req, res, next) {
   try {
     const id = parseIdParam(req.params.id, 'Randevu');

@@ -1,12 +1,10 @@
 const crypto = require('crypto');
 
-/**
- * Uygulama genelinde kullanılan sabitler ve doğrulama listeleri.
- */
+// Uygulama genelinde kullanılan sabit değerler ve listeler
 
 const PORT = process.env.PORT || 3000;
 
-// Üretim ortamında ortam değişkeni tanımlı değilse süreç içi güvenli rastgele anahtar üret
+// Ortam değişkeni yoksa üretimde rastgele, yerelde sabit geliştirme anahtarı kullanır
 const TOKEN_SECRET = process.env.TOKEN_SECRET || (
   process.env.NODE_ENV === 'production'
     ? crypto.randomBytes(32).toString('hex')
@@ -33,7 +31,7 @@ const FEEDBACK_STATUSES = ['Yeni', 'İncelendi'];
 
 const USER_ROLES = ['admin', 'doktor', 'personel'];
 
-// Kendi kendine kayıt formunda yalnızca doktor veya personel seçilebilir
+// Kayıt formundan yalnızca doktor veya personel hesabı açılabilir
 const REGISTERABLE_ROLES = ['doktor', 'personel'];
 
 module.exports = {

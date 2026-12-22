@@ -1,6 +1,6 @@
-// Form dogrulama ve guvenli HTML yazdirma yardimcilari
+// Form doğrulama ve güvenli HTML yazdırma yardımcıları
 
-// XSS korumasi icin ozel karakterleri temizler
+// XSS koruması için özel karakterleri temizler
 export function escapeHtml(value) {
   if (value === null || value === undefined) return '';
   return String(value)
@@ -74,7 +74,7 @@ export function validateRequiredSelect(selectEl, label) {
   return clearFieldError(selectEl);
 }
 
-// Turkiye saatine gore bugunun tarihini YYYY-MM-DD dondurur
+// Türkiye saatine göre bugünün tarihini YYYY-MM-DD döndürür
 export function getTodayDate() {
   return new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Istanbul' });
 }
