@@ -1,8 +1,7 @@
 const { AppError } = require('../middleware/errorHandler');
 
-/**
- * URL parametresinden pozitif tamsayı ID okur; geçersizse 400 fırlatır.
- */
+// Sunucu tarafi ortak girdi dogrulama fonksiyonlari
+
 function parseIdParam(rawId, label = 'Kayıt') {
   const id = Number(rawId);
   if (!Number.isInteger(id) || id <= 0) {
@@ -11,9 +10,6 @@ function parseIdParam(rawId, label = 'Kayıt') {
   return id;
 }
 
-/**
- * Metin alanını kırpar ve boş olup olmadığını kontrol eder.
- */
 function requireText(value, fieldLabel, minLen = 2, maxLen = 200) {
   const clean = typeof value === 'string' ? value.trim() : '';
   if (clean.length < minLen) {
@@ -25,9 +21,6 @@ function requireText(value, fieldLabel, minLen = 2, maxLen = 200) {
   return clean;
 }
 
-/**
- * E-posta biçimini doğrular.
- */
 function requireEmail(value) {
   const clean = typeof value === 'string' ? value.trim().toLowerCase() : '';
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -37,9 +30,6 @@ function requireEmail(value) {
   return clean;
 }
 
-/**
- * Türkiye telefon biçimini (10-11 rakam) doğrular.
- */
 function requirePhone(value) {
   const digits = typeof value === 'string' ? value.replace(/\D/g, '') : '';
   if (digits.length < 10 || digits.length > 11) {
@@ -48,9 +38,6 @@ function requirePhone(value) {
   return digits;
 }
 
-/**
- * 11 haneli TC Kimlik Numarası doğrulaması yapar.
- */
 function requireIdentityNo(value) {
   const clean = typeof value === 'string' ? value.trim() : '';
   if (!/^[1-9]\d{10}$/.test(clean)) {
@@ -59,9 +46,6 @@ function requireIdentityNo(value) {
   return clean;
 }
 
-/**
- * YYYY-MM-DD biçiminde geçerli tarih doğrular.
- */
 function requireDate(value, fieldLabel = 'Tarih') {
   const clean = typeof value === 'string' ? value.trim() : '';
   if (!/^\d{4}-\d{2}-\d{2}$/.test(clean)) {
@@ -74,9 +58,6 @@ function requireDate(value, fieldLabel = 'Tarih') {
   return clean;
 }
 
-/**
- * HH:MM biçiminde saat doğrular.
- */
 function requireTime(value, fieldLabel = 'Saat') {
   const clean = typeof value === 'string' ? value.trim() : '';
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(clean)) {
@@ -85,9 +66,6 @@ function requireTime(value, fieldLabel = 'Saat') {
   return clean;
 }
 
-/**
- * Değerin izin verilen listede olup olmadığını kontrol eder.
- */
 function requireEnum(value, allowedList, fieldLabel) {
   const clean = typeof value === 'string' ? value.trim() : '';
   if (!allowedList.includes(clean)) {

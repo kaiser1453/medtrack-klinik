@@ -1,6 +1,7 @@
 const { db } = require('../database/db');
 const { BLOOD_TYPES } = require('../config/constants');
 const { AppError } = require('../middleware/errorHandler');
+const { localDate } = require('../utils/date');
 const {
   parseIdParam,
   requireText,
@@ -10,9 +11,27 @@ const {
   requireEnum
 } = require('../utils/validators');
 
-/**
- * Hastaları arama ve kan grubu filtresine göre listeler.
- */
+// Hasta ekleme ve guncelleme isteklerini dogrular
+function parsePatientBody(body) {
+  const fullName = requireText(body.full_name, 'Hasta Adı Soyadı', 3, 100);
+  const identityNo = requireIdentityNo(body.identity_no);
+  const phone = requirePhone(body.phone);
+  const birthDate = requireDate(body.birth_date, 'Doğum Tarihi');
+
+  const today = localDate();
+  if (birthDate > today) {
+    throw new AppError('Doğum tarihi bugünden ileri bir tarih olamaz.', 400);
+  }
+
+  const bloodType = requireEnum(body.blood_type, BLOOD_TYPES, 'Kan Grubu');
+  const chronicNotes = typeof body.chronic_notes === 'string'
+    ? body.chronic_notes.trim().slice(0, 500)
+    : '';
+
+  return { fullName, identityNo, phone, birthDate, bloodType, chronicNotes };
+}
+
+// Hastalari arama ve kan grubu filtresine gore listeler
 function listPatients(req, res, next) {
   try {
     const { search, bloodType } = req.query;
@@ -44,24 +63,10 @@ function listPatients(req, res, next) {
   }
 }
 
-/**
- * Yeni hasta kaydı oluşturur.
- */
+// Yeni hasta ekler
 function createPatient(req, res, next) {
   try {
-    const fullName = requireText(req.body.full_name, 'Hasta Adı Soyadı', 3, 100);
-    const identityNo = requireIdentityNo(req.body.identity_no);
-    const phone = requirePhone(req.body.phone);
-    const birthDate = requireDate(req.body.birth_date, 'Doğum Tarihi');
-    const bloodType = requireEnum(req.body.blood_type, BLOOD_TYPES, 'Kan Grubu');
-    const chronicNotes = typeof req.body.chronic_notes === 'string'
-      ? req.body.chronic_notes.trim().slice(0, 500)
-      : '';
-
-    const today = new Date().toISOString().slice(0, 10);
-    if (birthDate > today) {
-      throw new AppError('Doğum tarihi bugünden ileri bir tarih olamaz.', 400);
-    }
+    const { fullName, identityNo, phone, birthDate, bloodType, chronicNotes } = parsePatientBody(req.body);
 
     const duplicate = db.prepare('SELECT id FROM patients WHERE identity_no = ?').get(identityNo);
     if (duplicate) {
@@ -84,9 +89,7 @@ function createPatient(req, res, next) {
   }
 }
 
-/**
- * Mevcut hasta kaydını günceller.
- */
+// Mevcut hasta kaydini gunceller
 function updatePatient(req, res, next) {
   try {
     const id = parseIdParam(req.params.id, 'Hasta');
@@ -95,14 +98,7 @@ function updatePatient(req, res, next) {
       throw new AppError('Güncellenecek hasta bulunamadı.', 404);
     }
 
-    const fullName = requireText(req.body.full_name, 'Hasta Adı Soyadı', 3, 100);
-    const identityNo = requireIdentityNo(req.body.identity_no);
-    const phone = requirePhone(req.body.phone);
-    const birthDate = requireDate(req.body.birth_date, 'Doğum Tarihi');
-    const bloodType = requireEnum(req.body.blood_type, BLOOD_TYPES, 'Kan Grubu');
-    const chronicNotes = typeof req.body.chronic_notes === 'string'
-      ? req.body.chronic_notes.trim().slice(0, 500)
-      : '';
+    const { fullName, identityNo, phone, birthDate, bloodType, chronicNotes } = parsePatientBody(req.body);
 
     const duplicate = db.prepare('SELECT id FROM patients WHERE identity_no = ? AND id != ?').get(identityNo, id);
     if (duplicate) {
@@ -126,9 +122,7 @@ function updatePatient(req, res, next) {
   }
 }
 
-/**
- * Hasta kaydını siler.
- */
+// Hasta kaydini siler
 function deletePatient(req, res, next) {
   try {
     const id = parseIdParam(req.params.id, 'Hasta');

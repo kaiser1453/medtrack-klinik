@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const sqlite = require('node:sqlite');
 const bcrypt = require('bcryptjs');
+const { localDate } = require('../utils/date');
 
 const SqliteDatabase = sqlite.DatabaseSync || sqlite.Database;
 
@@ -51,12 +52,10 @@ function initializeDatabase() {
 }
 
 /**
- * Tarih üretici yardımcı: bugünden offset gün sonrasını YYYY-MM-DD biçiminde döner.
+ * Tarih üretici yardımcı: bugünden offset gün sonrasını Türkiye saatine göre YYYY-MM-DD döner.
  */
 function getRelativeDate(offsetDays) {
-  const date = new Date();
-  date.setDate(date.getDate() + offsetDays);
-  return date.toISOString().slice(0, 10);
+  return localDate(offsetDays);
 }
 
 /**

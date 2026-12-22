@@ -3,9 +3,19 @@ const { DEPARTMENTS } = require('../config/constants');
 const { AppError } = require('../middleware/errorHandler');
 const { parseIdParam, requireText, requirePhone, requireEnum } = require('../utils/validators');
 
-/**
- * Doktorları poliklinik ve arama filtresine göre listeler.
- */
+// Doktor ekleme ve guncelleme isteklerini dogrular
+function parseDoctorBody(body) {
+  const fullName = requireText(body.full_name, 'Doktor Adı Soyadı', 3, 100);
+  const department = requireEnum(body.department, DEPARTMENTS, 'Poliklinik');
+  const roomNumber = requireText(body.room_number, 'Oda Numarası', 2, 20);
+  const phone = requirePhone(body.phone);
+  const workingHours = requireText(body.working_hours || '09:00 - 17:00', 'Çalışma Saatleri', 5, 40);
+  const isActive = body.is_active === false || body.is_active === 0 ? 0 : 1;
+
+  return { fullName, department, roomNumber, phone, workingHours, isActive };
+}
+
+// Doktorlari filtrelere gore listeler
 function listDoctors(req, res, next) {
   try {
     const { department, search, activeOnly } = req.query;
@@ -40,17 +50,10 @@ function listDoctors(req, res, next) {
   }
 }
 
-/**
- * Yeni doktor kaydı oluşturur.
- */
+// Yeni doktor ekler
 function createDoctor(req, res, next) {
   try {
-    const fullName = requireText(req.body.full_name, 'Doktor Adı Soyadı', 3, 100);
-    const department = requireEnum(req.body.department, DEPARTMENTS, 'Poliklinik');
-    const roomNumber = requireText(req.body.room_number, 'Oda Numarası', 2, 20);
-    const phone = requirePhone(req.body.phone);
-    const workingHours = requireText(req.body.working_hours || '09:00 - 17:00', 'Çalışma Saatleri', 5, 40);
-    const isActive = req.body.is_active === false || req.body.is_active === 0 ? 0 : 1;
+    const { fullName, department, roomNumber, phone, workingHours, isActive } = parseDoctorBody(req.body);
 
     const result = db.prepare(`
       INSERT INTO doctors (full_name, department, room_number, phone, working_hours, is_active)
@@ -68,9 +71,7 @@ function createDoctor(req, res, next) {
   }
 }
 
-/**
- * Mevcut doktor bilgilerini günceller.
- */
+// Mevcut doktoru gunceller
 function updateDoctor(req, res, next) {
   try {
     const id = parseIdParam(req.params.id, 'Doktor');
@@ -79,12 +80,7 @@ function updateDoctor(req, res, next) {
       throw new AppError('Güncellenecek doktor bulunamadı.', 404);
     }
 
-    const fullName = requireText(req.body.full_name, 'Doktor Adı Soyadı', 3, 100);
-    const department = requireEnum(req.body.department, DEPARTMENTS, 'Poliklinik');
-    const roomNumber = requireText(req.body.room_number, 'Oda Numarası', 2, 20);
-    const phone = requirePhone(req.body.phone);
-    const workingHours = requireText(req.body.working_hours || '09:00 - 17:00', 'Çalışma Saatleri', 5, 40);
-    const isActive = req.body.is_active === false || req.body.is_active === 0 ? 0 : 1;
+    const { fullName, department, roomNumber, phone, workingHours, isActive } = parseDoctorBody(req.body);
 
     db.prepare(`
       UPDATE doctors
@@ -103,9 +99,7 @@ function updateDoctor(req, res, next) {
   }
 }
 
-/**
- * Doktor kaydını siler.
- */
+// Doktor kaydini siler
 function deleteDoctor(req, res, next) {
   try {
     const id = parseIdParam(req.params.id, 'Doktor');

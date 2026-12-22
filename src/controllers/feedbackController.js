@@ -3,9 +3,7 @@ const { FEEDBACK_STATUSES } = require('../config/constants');
 const { AppError } = require('../middleware/errorHandler');
 const { parseIdParam, requireText, requireEmail, requireEnum } = require('../utils/validators');
 
-/**
- * Hasta geri bildirim ve iletişim mesajlarını listeler.
- */
+// Geri bildirim mesajlarini listeler
 function listFeedbacks(req, res, next) {
   try {
     const rows = db.prepare('SELECT * FROM feedbacks ORDER BY id DESC').all();
@@ -15,9 +13,7 @@ function listFeedbacks(req, res, next) {
   }
 }
 
-/**
- * Yeni iletişim / memnuniyet formu kaydı ekler.
- */
+// Yeni geri bildirim kaydi ekler
 function createFeedback(req, res, next) {
   try {
     const senderName = requireText(req.body.sender_name, 'Ad Soyad', 2, 100);
@@ -46,9 +42,7 @@ function createFeedback(req, res, next) {
   }
 }
 
-/**
- * Geri bildirim durumunu (Yeni / İncelendi) günceller.
- */
+// Geri bildirim durumunu gunceller
 function updateFeedbackStatus(req, res, next) {
   try {
     const id = parseIdParam(req.params.id, 'Geri Bildirim');
@@ -71,9 +65,7 @@ function updateFeedbackStatus(req, res, next) {
   }
 }
 
-/**
- * Geri bildirim kaydını siler.
- */
+// Geri bildirim kaydini siler
 function deleteFeedback(req, res, next) {
   try {
     const id = parseIdParam(req.params.id, 'Geri Bildirim');

@@ -14,20 +14,23 @@ medtrack-klinik/
 │   │   ├── schema.sql           # SQLite tablo tanımları
 │   │   └── db.js                # SQLite bağlantısı ve otomatik örnek veri (seed)
 │   ├── middleware/
-│   │   ├── authMiddleware.js    # HMAC token doğrulama katmanı
+│   │   ├── authMiddleware.js    # HMAC token doğrulama ve rol kontrolü
 │   │   └── errorHandler.js      # Merkezi hata yakalayıcı
 │   ├── controllers/             # İş mantığı ve sunucu doğrulamaları
 │   ├── routes/                  # REST API yönlendirmeleri
-│   └── utils/validators.js      # Sunucu tarafı ortak doğrulama fonksiyonları
+│   └── utils/
+│       ├── date.js              # Türkiye saat dilimi (Europe/Istanbul) tarih yardımcısı
+│       └── validators.js        # Sunucu tarafı ortak doğrulama fonksiyonları
 └── public/
-    ├── index.html               # 1. Genel Bakış ve Hızlı Randevu Sorgulama Formu
+    ├── index.html               # 1. Genel Bakış ve Randevu Sorgulama Formu
     ├── login.html               # 2. Personel Giriş ve Kayıt Formu
     ├── patients.html            # 3. Hasta Kayıt, Arama ve Düzenleme Formu
     ├── doctors.html             # 4. Doktor & Poliklinik Yönetim Formu
     ├── appointments.html        # 5. Çakışma Kontrollü Randevu Formu
     ├── medical-notes.html       # 6. Muayene, Tanı ve Reçete Notu Formu
     ├── contact-feedback.html    # 7. İletişim, Harita Çerçevesi ve Görüş Formu
-    ├── css/                     # Özel tema değişkenleri ve stiller
+    ├── css/
+    │   └── main.css             # Sade Bootstrap 5 yardımcı stilleri
     └── js/
         ├── api/apiClient.js     # Merkezi fetch() istemcisi
         ├── components/          # Tekrar kullanılabilir UI bileşenleri

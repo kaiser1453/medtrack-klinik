@@ -1,10 +1,8 @@
 import { escapeHtml } from '../utils/validators.js';
 
-/**
- * Randevu ve geri bildirim durumlarını standart Bootstrap rozetlerine dönüştüren bileşen.
- */
+// Durum metnine gore Bootstrap rozeti dondurur
 export function renderStatusBadge(status) {
-  const map = {
+  const colorMap = {
     Bekliyor: 'bg-warning text-dark',
     Tamamlandı: 'bg-success',
     İptal: 'bg-danger',
@@ -12,6 +10,6 @@ export function renderStatusBadge(status) {
     İncelendi: 'bg-secondary'
   };
 
-  const classes = map[status] || 'bg-light text-dark border';
-  return `<span class="badge ${classes}">${escapeHtml(status)}</span>`;
+  const badgeClass = colorMap[status] || 'bg-secondary';
+  return `<span class="badge ${badgeClass}">${escapeHtml(status)}</span>`;
 }

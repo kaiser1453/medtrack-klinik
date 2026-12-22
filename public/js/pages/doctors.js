@@ -1,4 +1,4 @@
-import { apiRequest } from '../api/apiClient.js';
+import { apiRequest, buildLoginUrl, isAuthenticated } from '../api/apiClient.js';
 import {
   escapeHtml,
   resetFormValidation,
@@ -25,6 +25,20 @@ const filterForm = document.getElementById('doctor-filter-form');
 const tbody = document.getElementById('doctors-table-body');
 
 let doctorsCache = [];
+const authed = isAuthenticated();
+
+function applyDoctorWriteGuard() {
+  if (authed) return;
+  const notice = document.createElement('div');
+  notice.className = 'alert alert-warning small mb-3';
+  notice.innerHTML = `
+    Doktor eklemek, düzenlemek veya silmek için <a href="${buildLoginUrl('/doctors.html')}" class="alert-link">personel girişi</a> yapmalısınız.
+  `;
+  form.parentElement.insertBefore(notice, form);
+  form.querySelectorAll('input, select, button').forEach((el) => {
+    el.disabled = true;
+  });
+}
 
 async function loadDepartments() {
   try {
@@ -59,10 +73,7 @@ function renderDoctorsTable() {
   if (doctorsCache.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="6" class="mt-empty-state">
-          <i class="bi bi-person-badge fs-3 d-block mb-2"></i>
-          Kriterlere uygun doktor bulunamadı.
-        </td>
+        <td colspan="6" class="empty-box">Kriterlere uygun doktor bulunamadı.</td>
       </tr>
     `;
     return;
@@ -72,12 +83,12 @@ function renderDoctorsTable() {
     <tr>
       <td>
         <div class="fw-semibold">${escapeHtml(d.full_name)}</div>
-        <small class="text-secondary">${escapeHtml(d.phone)}</small>
+        <small class="text-muted">${escapeHtml(d.phone)}</small>
       </td>
       <td><span class="badge bg-info text-dark">${escapeHtml(d.department)}</span></td>
       <td>
-        <div class="fw-medium">${escapeHtml(d.room_number)}</div>
-        <small class="text-secondary">${escapeHtml(d.working_hours)}</small>
+        <div>${escapeHtml(d.room_number)}</div>
+        <small class="text-muted">${escapeHtml(d.working_hours)}</small>
       </td>
       <td>
         ${d.is_active
@@ -85,13 +96,11 @@ function renderDoctorsTable() {
           : '<span class="badge bg-secondary">Pasif</span>'}
       </td>
       <td><span class="badge bg-light text-dark border">${d.pending_appointments || 0}</span></td>
-      <td class="text-end">
-        <button type="button" class="btn btn-sm btn-outline-primary me-1" data-action="edit" data-id="${d.id}" title="Düzenle">
-          <i class="bi bi-pencil"></i>
-        </button>
-        <button type="button" class="btn btn-sm btn-outline-danger" data-action="delete" data-id="${d.id}" title="Sil">
-          <i class="bi bi-trash"></i>
-        </button>
+      <td class="text-end text-nowrap">
+        ${authed ? `
+          <button type="button" class="btn btn-sm btn-outline-primary me-1" data-action="edit" data-id="${d.id}">Düzenle</button>
+          <button type="button" class="btn btn-sm btn-outline-danger" data-action="delete" data-id="${d.id}">Sil</button>
+        ` : '<span class="text-muted small">Giriş Gerekli</span>'}
       </td>
     </tr>
   `).join('');
@@ -104,7 +113,7 @@ function resetEditMode() {
   document.getElementById('doctor-active').checked = true;
   resetFormValidation(form);
   formTitle.textContent = 'Yeni Doktor Ekle';
-  submitBtn.innerHTML = '<i class="bi bi-save me-1"></i>Doktoru Kaydet';
+  submitBtn.textContent = 'Doktoru Kaydet';
   cancelBtn.classList.add('d-none');
 }
 
@@ -119,7 +128,7 @@ function fillEditForm(doctor) {
 
   resetFormValidation(form);
   formTitle.textContent = 'Doktor Bilgilerini Güncelle';
-  submitBtn.innerHTML = '<i class="bi bi-check2 me-1"></i>Değişiklikleri Kaydet';
+  submitBtn.textContent = 'Değişiklikleri Kaydet';
   cancelBtn.classList.remove('d-none');
 }
 
@@ -127,20 +136,21 @@ cancelBtn.addEventListener('click', resetEditMode);
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (!isAuthenticated()) return;
+
   const nameEl = document.getElementById('doctor-name');
   const roomEl = document.getElementById('doctor-room');
   const hoursEl = document.getElementById('doctor-hours');
   const phoneEl = document.getElementById('doctor-phone');
   const activeEl = document.getElementById('doctor-active');
 
-  const valid =
-    validateMinLength(nameEl, 3, 'Doktor Adı Soyadı') &
-    validateRequiredSelect(deptSelect, 'poliklinik') &
-    validateMinLength(roomEl, 2, 'Oda No') &
-    validateMinLength(hoursEl, 5, 'Çalışma Saatleri') &
-    validatePhone(phoneEl);
+  const nameOk = validateMinLength(nameEl, 3, 'Doktor Adı Soyadı');
+  const deptOk = validateRequiredSelect(deptSelect, 'poliklinik');
+  const roomOk = validateMinLength(roomEl, 2, 'Oda No');
+  const hoursOk = validateMinLength(hoursEl, 5, 'Çalışma Saatleri');
+  const phoneOk = validatePhone(phoneEl);
 
-  if (!valid) return;
+  if (!nameOk || !deptOk || !roomOk || !hoursOk || !phoneOk) return;
 
   const payload = {
     full_name: nameEl.value.trim(),
@@ -180,8 +190,7 @@ tbody.addEventListener('click', async (e) => {
   if (btn.dataset.action === 'delete') {
     const confirmed = await askConfirmation({
       title: 'Doktor Kaydını Sil',
-      message: `${doctor.full_name} kaydını ve bağlı randevuları silmek istediğinize emin misiniz?`,
-      confirmText: 'Evet, Sil'
+      message: `${doctor.full_name} kaydını ve bağlı randevuları silmek istediğinize emin misiniz?`
     });
     if (!confirmed) return;
 
@@ -202,4 +211,5 @@ filterForm.addEventListener('submit', (e) => {
 });
 filterDeptSelect.addEventListener('change', loadDoctors);
 
+applyDoctorWriteGuard();
 Promise.all([loadDepartments(), loadDoctors()]);

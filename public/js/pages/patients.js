@@ -1,6 +1,7 @@
-import { apiRequest } from '../api/apiClient.js';
+import { apiRequest, enforcePageAuth } from '../api/apiClient.js';
 import {
   escapeHtml,
+  getTodayDate,
   resetFormValidation,
   setFieldError,
   clearFieldError,
@@ -62,10 +63,7 @@ function renderPatientsTable() {
   if (patientsCache.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="6" class="mt-empty-state">
-          <i class="bi bi-person-x fs-3 d-block mb-2"></i>
-          Kayıtlı hasta bulunamadı.
-        </td>
+        <td colspan="6" class="empty-box">Kayıtlı hasta bulunamadı.</td>
       </tr>
     `;
     return;
@@ -75,22 +73,18 @@ function renderPatientsTable() {
     <tr>
       <td>
         <div class="fw-semibold">${escapeHtml(p.full_name)}</div>
-        <small class="text-secondary">${escapeHtml(p.chronic_notes || 'Kronik not yok')}</small>
+        <small class="text-muted">${escapeHtml(p.chronic_notes || 'Kronik not yok')}</small>
       </td>
       <td><code>${escapeHtml(p.identity_no)}</code></td>
       <td>
         <div>${escapeHtml(p.phone)}</div>
-        <small class="text-secondary">D.T: ${escapeHtml(p.birth_date)}</small>
+        <small class="text-muted">D.T: ${escapeHtml(p.birth_date)}</small>
       </td>
       <td><span class="badge bg-danger">${escapeHtml(p.blood_type)}</span></td>
       <td><span class="badge bg-light text-dark border">${p.total_appointments || 0}</span></td>
-      <td class="text-end">
-        <button type="button" class="btn btn-sm btn-outline-primary me-1" data-action="edit" data-id="${p.id}" title="Düzenle">
-          <i class="bi bi-pencil"></i>
-        </button>
-        <button type="button" class="btn btn-sm btn-outline-danger" data-action="delete" data-id="${p.id}" title="Sil">
-          <i class="bi bi-trash"></i>
-        </button>
+      <td class="text-end text-nowrap">
+        <button type="button" class="btn btn-sm btn-outline-primary me-1" data-action="edit" data-id="${p.id}">Düzenle</button>
+        <button type="button" class="btn btn-sm btn-outline-danger" data-action="delete" data-id="${p.id}">Sil</button>
       </td>
     </tr>
   `).join('');
@@ -101,7 +95,7 @@ function resetEditMode() {
   form.reset();
   resetFormValidation(form);
   formTitle.textContent = 'Yeni Hasta Ekle';
-  submitBtn.innerHTML = '<i class="bi bi-save me-1"></i>Hastayı Kaydet';
+  submitBtn.textContent = 'Hastayı Kaydet';
   cancelEditBtn.classList.add('d-none');
 }
 
@@ -116,7 +110,7 @@ function fillEditForm(patient) {
 
   resetFormValidation(form);
   formTitle.textContent = 'Hasta Bilgilerini Güncelle';
-  submitBtn.innerHTML = '<i class="bi bi-check2 me-1"></i>Değişiklikleri Kaydet';
+  submitBtn.textContent = 'Değişiklikleri Kaydet';
   cancelEditBtn.classList.remove('d-none');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -131,19 +125,16 @@ form.addEventListener('submit', async (e) => {
   const birthEl = document.getElementById('patient-birth');
   const notesEl = document.getElementById('patient-notes');
 
-  const today = new Date().toISOString().slice(0, 10);
-  const birthValid = !birthEl.value || birthEl.value > today
+  const today = getTodayDate();
+  const nameOk = validateMinLength(nameEl, 3, 'Ad Soyad');
+  const identityOk = validateIdentityNo(identityEl);
+  const phoneOk = validatePhone(phoneEl);
+  const birthOk = !birthEl.value || birthEl.value > today
     ? setFieldError(birthEl, 'Geçerli ve bugünden ileri olmayan bir doğum tarihi seçiniz.')
     : clearFieldError(birthEl);
+  const bloodOk = validateRequiredSelect(bloodSelect, 'kan grubu');
 
-  const valid =
-    validateMinLength(nameEl, 3, 'Ad Soyad') &
-    validateIdentityNo(identityEl) &
-    validatePhone(phoneEl) &
-    birthValid &
-    validateRequiredSelect(bloodSelect, 'kan grubu');
-
-  if (!valid) return;
+  if (!nameOk || !identityOk || !phoneOk || !birthOk || !bloodOk) return;
 
   const payload = {
     full_name: nameEl.value.trim(),
@@ -183,8 +174,7 @@ tbody.addEventListener('click', async (e) => {
   if (btn.dataset.action === 'delete') {
     const confirmed = await askConfirmation({
       title: 'Hasta Kaydını Sil',
-      message: `${patient.full_name} adlı hastayı ve bağlı randevularını silmek istediğinizden emin misiniz?`,
-      confirmText: 'Evet, Sil'
+      message: `${patient.full_name} adlı hastayı ve bağlı randevularını silmek istediğinizden emin misiniz?`
     });
     if (!confirmed) return;
 
@@ -205,4 +195,6 @@ filterForm.addEventListener('submit', (e) => {
 });
 filterBloodSelect.addEventListener('change', loadPatients);
 
-Promise.all([loadBloodTypes(), loadPatients()]);
+if (enforcePageAuth('Hasta kayıtlarını görüntülemek ve işlem yapmak için personel girişi yapmalısınız.')) {
+  Promise.all([loadBloodTypes(), loadPatients()]);
+}

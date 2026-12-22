@@ -1,30 +1,28 @@
 import { escapeHtml } from '../utils/validators.js';
 
-/**
- * Silme veya kritik işlemler için tekrar kullanılabilir Bootstrap onay modalı bileşeni.
- */
-export function askConfirmation({ title, message, confirmText = 'Evet, Onayla', variant = 'danger' }) {
+// Silme islemleri icin onay penceresi acar
+export function askConfirmation({ title, message }) {
   return new Promise((resolve) => {
-    const existing = document.getElementById('mt-confirm-modal');
-    if (existing) existing.remove();
+    const oldModal = document.getElementById('confirm-modal');
+    if (oldModal) oldModal.remove();
 
     const modalEl = document.createElement('div');
-    modalEl.id = 'mt-confirm-modal';
+    modalEl.id = 'confirm-modal';
     modalEl.className = 'modal fade';
     modalEl.tabIndex = -1;
     modalEl.innerHTML = `
       <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow">
+        <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title fw-bold">${escapeHtml(title)}</h5>
+            <h5 class="modal-title">${escapeHtml(title)}</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
           </div>
           <div class="modal-body">
-            <p class="mb-0 text-secondary">${escapeHtml(message)}</p>
+            <p class="mb-0">${escapeHtml(message)}</p>
           </div>
-          <div class="modal-footer border-0">
-            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Vazgeç</button>
-            <button type="button" id="mt-confirm-ok" class="btn btn-${variant}">${escapeHtml(confirmText)}</button>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Vazgeç</button>
+            <button type="button" id="confirm-ok-btn" class="btn btn-danger">Sil</button>
           </div>
         </div>
       </div>
@@ -32,16 +30,16 @@ export function askConfirmation({ title, message, confirmText = 'Evet, Onayla', 
 
     document.body.appendChild(modalEl);
     const modal = new window.bootstrap.Modal(modalEl);
-    let settled = false;
+    let confirmed = false;
 
-    modalEl.querySelector('#mt-confirm-ok').addEventListener('click', () => {
-      settled = true;
+    modalEl.querySelector('#confirm-ok-btn').addEventListener('click', () => {
+      confirmed = true;
       modal.hide();
       resolve(true);
     });
 
     modalEl.addEventListener('hidden.bs.modal', () => {
-      if (!settled) resolve(false);
+      if (!confirmed) resolve(false);
       modalEl.remove();
     });
 

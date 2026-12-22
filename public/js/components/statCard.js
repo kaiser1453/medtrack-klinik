@@ -1,17 +1,14 @@
 import { escapeHtml } from '../utils/validators.js';
 
-/**
- * Klinik özet sayıları için sade bilgi kutusu bileşeni.
- */
-export function renderStatCard({ title, value, icon, textClass = 'text-primary' }) {
+// Ana sayfadaki ozet sayi kutularini olusturur
+export function renderStatCard({ title, value }) {
   return `
-    <div class="col-6">
-      <div class="mt-summary-tile h-100 d-flex justify-content-between align-items-center">
-        <div>
+    <div class="col-6 col-md-3">
+      <div class="card text-center h-100">
+        <div class="card-body py-3">
           <div class="text-muted small">${escapeHtml(title)}</div>
-          <div class="fs-4 fw-bold">${escapeHtml(value)}</div>
+          <div class="fs-4 fw-bold mt-1">${escapeHtml(value)}</div>
         </div>
-        <i class="bi ${icon} fs-4 ${textClass}"></i>
       </div>
     </div>
   `;

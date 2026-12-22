@@ -1,4 +1,4 @@
-import { apiRequest } from '../api/apiClient.js';
+import { apiRequest, buildLoginUrl, isAuthenticated } from '../api/apiClient.js';
 import {
   escapeHtml,
   resetFormValidation,
@@ -21,6 +21,17 @@ const countBadge = document.getElementById('fb-count');
 let feedbackCache = [];
 
 async function loadFeedbacks() {
+  if (!isAuthenticated()) {
+    countBadge.textContent = 'Personel Erişimi';
+    listEl.innerHTML = `
+      <div class="empty-box border rounded">
+        <div class="mb-2">Gelen hasta görüşlerini yalnızca yetkili personel görüntüleyebilir ve yönetebilir.</div>
+        <a href="${buildLoginUrl('/contact-feedback.html')}" class="btn btn-primary btn-sm">Personel Girişi Yap</a>
+      </div>
+    `;
+    return;
+  }
+
   try {
     const res = await apiRequest('/api/feedbacks');
     feedbackCache = res.data;
@@ -34,28 +45,23 @@ async function loadFeedbacks() {
 function renderStars(rating) {
   const full = '★'.repeat(rating);
   const empty = '☆'.repeat(5 - rating);
-  return `<span class="mt-rating-stars" aria-label="${rating} üzerinden 5">${full}${empty}</span>`;
+  return `<span class="rating-stars" aria-label="${rating} üzerinden 5">${full}${empty}</span>`;
 }
 
 function renderFeedbackList() {
   if (feedbackCache.length === 0) {
     listEl.innerHTML = `
-      <div class="mt-empty-state border rounded-3">
-        <i class="bi bi-chat-dots fs-3 d-block mb-2"></i>
-        Henüz geri bildirim gönderilmemiş.
-      </div>
+      <div class="empty-box border rounded">Henüz geri bildirim gönderilmemiş.</div>
     `;
     return;
   }
 
   listEl.innerHTML = feedbackCache.map((fb) => `
-    <article class="border rounded-3 p-3 bg-white">
+    <article class="border rounded p-3 bg-white">
       <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
         <div>
           <h3 class="h6 fw-bold mb-0">${escapeHtml(fb.subject)}</h3>
-          <small class="text-secondary">
-            ${escapeHtml(fb.sender_name)} &bull; ${escapeHtml(fb.sender_email)}
-          </small>
+          <small class="text-muted">${escapeHtml(fb.sender_name)} - ${escapeHtml(fb.sender_email)}</small>
         </div>
         <div class="d-flex align-items-center gap-2">
           ${renderStars(fb.rating)}
@@ -67,13 +73,9 @@ function renderFeedbackList() {
         <small class="text-muted">${escapeHtml(fb.created_at)}</small>
         <div class="d-flex gap-1">
           ${fb.status === 'Yeni' ? `
-            <button type="button" class="btn btn-sm btn-outline-success" data-action="review" data-id="${fb.id}">
-              <i class="bi bi-check2 me-1"></i>İncelendi
-            </button>
+            <button type="button" class="btn btn-sm btn-outline-success" data-action="review" data-id="${fb.id}">İncelendi</button>
           ` : ''}
-          <button type="button" class="btn btn-sm btn-outline-danger" data-action="delete" data-id="${fb.id}" title="Sil">
-            <i class="bi bi-trash"></i>
-          </button>
+          <button type="button" class="btn btn-sm btn-outline-danger" data-action="delete" data-id="${fb.id}">Sil</button>
         </div>
       </div>
     </article>
@@ -88,13 +90,12 @@ form.addEventListener('submit', async (e) => {
   const ratingEl = document.getElementById('fb-rating');
   const messageEl = document.getElementById('fb-message');
 
-  const valid =
-    validateMinLength(nameEl, 2, 'Ad Soyad') &
-    validateEmail(emailEl) &
-    validateMinLength(subjectEl, 3, 'Konu') &
-    validateMinLength(messageEl, 10, 'Mesaj');
+  const nameOk = validateMinLength(nameEl, 2, 'Ad Soyad');
+  const emailOk = validateEmail(emailEl);
+  const subjectOk = validateMinLength(subjectEl, 3, 'Konu');
+  const messageOk = validateMinLength(messageEl, 10, 'Mesaj');
 
-  if (!valid) return;
+  if (!nameOk || !emailOk || !subjectOk || !messageOk) return;
 
   try {
     const res = await apiRequest('/api/feedbacks', {
@@ -110,7 +111,9 @@ form.addEventListener('submit', async (e) => {
     showToast(res.message, 'success');
     form.reset();
     resetFormValidation(form);
-    loadFeedbacks();
+    if (isAuthenticated()) {
+      loadFeedbacks();
+    }
   } catch (err) {
     showToast(err.message, 'danger');
   }
@@ -139,8 +142,7 @@ listEl.addEventListener('click', async (e) => {
   if (action === 'delete') {
     const confirmed = await askConfirmation({
       title: 'Geri Bildirimi Sil',
-      message: 'Bu geri bildirim mesajını kalıcı olarak silmek istiyor musunuz?',
-      confirmText: 'Evet, Sil'
+      message: 'Bu geri bildirim mesajını kalıcı olarak silmek istiyor musunuz?'
     });
     if (!confirmed) return;
 

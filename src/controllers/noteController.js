@@ -18,9 +18,7 @@ const NOTE_SELECT = `
   INNER JOIN doctors d ON d.id = a.doctor_id
 `;
 
-/**
- * Muayene ve reçete notlarını hasta/tanı aramasına göre listeler.
- */
+// Muayene notlarini listeler
 function listNotes(req, res, next) {
   try {
     const { search, patientId } = req.query;
@@ -50,9 +48,7 @@ function listNotes(req, res, next) {
   }
 }
 
-/**
- * Seçilen randevuya tanı ve reçete notu ekler; randevuyu Tamamlandı olarak işaretler.
- */
+// Randevuya not ekler ve bekleyen randevuyu Tamamlandi yapar
 function createNote(req, res, next) {
   try {
     const appointmentId = parseIdParam(req.body.appointment_id, 'Randevu');
@@ -103,9 +99,7 @@ function createNote(req, res, next) {
   }
 }
 
-/**
- * Mevcut muayene notunu günceller.
- */
+// Muayene notunu gunceller
 function updateNote(req, res, next) {
   try {
     const id = parseIdParam(req.params.id, 'Muayene Notu');
@@ -137,9 +131,7 @@ function updateNote(req, res, next) {
   }
 }
 
-/**
- * Muayene notunu siler.
- */
+// Muayene notunu siler
 function deleteNote(req, res, next) {
   try {
     const id = parseIdParam(req.params.id, 'Muayene Notu');

@@ -3,7 +3,7 @@ const express = require('express');
 
 const { PORT, DEPARTMENTS, BLOOD_TYPES, APPOINTMENT_STATUSES } = require('./src/config/constants');
 const { initializeDatabase } = require('./src/database/db');
-const { optionalAuth } = require('./src/middleware/authMiddleware');
+const { optionalAuth, requireAuth } = require('./src/middleware/authMiddleware');
 const { notFoundHandler, errorHandler } = require('./src/middleware/errorHandler');
 
 const authRoutes = require('./src/routes/authRoutes');
@@ -51,9 +51,9 @@ app.get('/api/meta', (req, res) => {
 // REST API rotaları
 app.use('/api/auth', authRoutes);
 app.use('/api/doctors', doctorRoutes);
-app.use('/api/patients', patientRoutes);
+app.use('/api/patients', requireAuth, patientRoutes);
 app.use('/api/appointments', appointmentRoutes);
-app.use('/api/notes', noteRoutes);
+app.use('/api/notes', requireAuth, noteRoutes);
 app.use('/api/feedbacks', feedbackRoutes);
 
 // Tanımsız API yolları için 404, diğer sayfa istekleri için ana sayfaya yönlendirme

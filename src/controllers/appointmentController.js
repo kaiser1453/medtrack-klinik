@@ -1,11 +1,10 @@
 const { db } = require('../database/db');
 const { APPOINTMENT_STATUSES } = require('../config/constants');
 const { AppError } = require('../middleware/errorHandler');
+const { localDate } = require('../utils/date');
 const { parseIdParam, requireText, requireDate, requireTime, requireEnum } = require('../utils/validators');
 
-/**
- * Randevu sorgulama için ortak JOIN ifadesi.
- */
+// Randevu sorgularinda kullanilan ortak JOIN ifadesi
 const APPOINTMENT_SELECT = `
   SELECT a.*,
          p.full_name AS patient_name,
@@ -19,12 +18,10 @@ const APPOINTMENT_SELECT = `
   INNER JOIN doctors d ON d.id = a.doctor_id
 `;
 
-/**
- * Dashboard özeti için istatistikleri döner.
- */
+// Ana sayfa ozet sayilarini dondurur
 function getDashboardStats(req, res, next) {
   try {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = localDate();
 
     const totalPatients = db.prepare('SELECT COUNT(*) AS count FROM patients').get().count;
     const activeDoctors = db.prepare('SELECT COUNT(*) AS count FROM doctors WHERE is_active = 1').get().count;
@@ -50,9 +47,7 @@ function getDashboardStats(req, res, next) {
   }
 }
 
-/**
- * Randevuları tarih, poliklinik, durum ve arama kriterine göre listeler.
- */
+// Randevulari filtrelere gore listeler
 function listAppointments(req, res, next) {
   try {
     const { date, department, status, search } = req.query;
@@ -90,9 +85,7 @@ function listAppointments(req, res, next) {
   }
 }
 
-/**
- * Yeni randevu oluşturur; doktor çakışması ve aktiflik kontrolü yapar.
- */
+// Yeni randevu ekler ve cakisma kontrolu yapar
 function createAppointment(req, res, next) {
   try {
     const patientId = parseIdParam(req.body.patient_id, 'Hasta');
@@ -114,7 +107,7 @@ function createAppointment(req, res, next) {
       throw new AppError('Seçilen doktor şu anda aktif değil, randevu oluşturulamaz.', 400);
     }
 
-    const today = new Date().toISOString().slice(0, 10);
+    const today = localDate();
     if (appointmentDate < today) {
       throw new AppError('Geçmiş bir tarihe yeni randevu oluşturulamaz.', 400);
     }
@@ -148,9 +141,7 @@ function createAppointment(req, res, next) {
   }
 }
 
-/**
- * Randevunun tarih, saat, doktor veya şikayet bilgilerini günceller.
- */
+// Randevu bilgilerini gunceller
 function updateAppointment(req, res, next) {
   try {
     const id = parseIdParam(req.params.id, 'Randevu');
@@ -196,9 +187,7 @@ function updateAppointment(req, res, next) {
   }
 }
 
-/**
- * Yalnızca randevu durumunu (Bekliyor / Tamamlandı / İptal) günceller.
- */
+// Yalnizca randevu durumunu gunceller
 function updateAppointmentStatus(req, res, next) {
   try {
     const id = parseIdParam(req.params.id, 'Randevu');
@@ -208,6 +197,20 @@ function updateAppointmentStatus(req, res, next) {
     }
 
     const status = requireEnum(req.body.status, APPOINTMENT_STATUSES, 'Randevu Durumu');
+    if (status !== 'İptal') {
+      const conflict = db.prepare(`
+        SELECT id FROM appointments
+        WHERE doctor_id = ? AND appointment_date = ? AND appointment_time = ? AND status != 'İptal' AND id != ?
+      `).get(existing.doctor_id, existing.appointment_date, existing.appointment_time, id);
+
+      if (conflict) {
+        throw new AppError(
+          'Bu tarih ve saatte seçili doktorun başka bir aktif randevusu olduğu için durum güncellenemez.',
+          409
+        );
+      }
+    }
+
     db.prepare('UPDATE appointments SET status = ? WHERE id = ?').run(status, id);
 
     const updated = db.prepare(`${APPOINTMENT_SELECT} WHERE a.id = ?`).get(id);
@@ -221,9 +224,7 @@ function updateAppointmentStatus(req, res, next) {
   }
 }
 
-/**
- * Randevu kaydını siler.
- */
+// Randevu kaydini siler
 function deleteAppointment(req, res, next) {
   try {
     const id = parseIdParam(req.params.id, 'Randevu');

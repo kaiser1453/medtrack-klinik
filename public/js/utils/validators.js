@@ -1,10 +1,6 @@
-/**
- * İstemci tarafı ortak form doğrulama ve güvenli HTML çıktı yardımcıları.
- */
+// Form dogrulama ve guvenli HTML yazdirma yardimcilari
 
-/**
- * XSS koruması için metni güvenli HTML karakterlerine dönüştürür.
- */
+// XSS korumasi icin ozel karakterleri temizler
 export function escapeHtml(value) {
   if (value === null || value === undefined) return '';
   return String(value)
@@ -15,9 +11,6 @@ export function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
-/**
- * Alanı geçersiz olarak işaretler ve altındaki invalid-feedback mesajını günceller.
- */
 export function setFieldError(inputEl, message) {
   if (!inputEl) return false;
   inputEl.classList.add('is-invalid');
@@ -29,18 +22,12 @@ export function setFieldError(inputEl, message) {
   return false;
 }
 
-/**
- * Alanı geçerli olarak işaretler.
- */
 export function clearFieldError(inputEl) {
   if (!inputEl) return true;
   inputEl.classList.remove('is-invalid');
   return true;
 }
 
-/**
- * Formdaki tüm doğrulama işaretlerini sıfırlar.
- */
 export function resetFormValidation(formEl) {
   if (!formEl) return;
   formEl.querySelectorAll('.is-invalid, .is-valid').forEach((el) => {
@@ -85,4 +72,9 @@ export function validateRequiredSelect(selectEl, label) {
     return setFieldError(selectEl, `Lütfen ${label} seçiniz.`);
   }
   return clearFieldError(selectEl);
+}
+
+// Turkiye saatine gore bugunun tarihini YYYY-MM-DD dondurur
+export function getTodayDate() {
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Istanbul' });
 }

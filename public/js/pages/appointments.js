@@ -1,6 +1,7 @@
-import { apiRequest } from '../api/apiClient.js';
+import { apiRequest, enforcePageAuth } from '../api/apiClient.js';
 import {
   escapeHtml,
+  getTodayDate,
   resetFormValidation,
   setFieldError,
   clearFieldError,
@@ -88,10 +89,7 @@ function renderTable() {
   if (appointmentsCache.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="5" class="mt-empty-state">
-          <i class="bi bi-calendar-x fs-3 d-block mb-2"></i>
-          Filtreye uygun randevu bulunamadı.
-        </td>
+        <td colspan="5" class="empty-box">Filtreye uygun randevu bulunamadı.</td>
       </tr>
     `;
     return;
@@ -101,32 +99,24 @@ function renderTable() {
     <tr>
       <td>
         <div class="fw-semibold">${escapeHtml(a.appointment_date)}</div>
-        <small class="text-secondary">${escapeHtml(a.appointment_time)}</small>
+        <small class="text-muted">${escapeHtml(a.appointment_time)}</small>
       </td>
       <td>
         <div class="fw-semibold">${escapeHtml(a.patient_name)}</div>
-        <small class="text-secondary">${escapeHtml(a.complaint)}</small>
+        <small class="text-muted">${escapeHtml(a.complaint)}</small>
       </td>
       <td>
         <div>${escapeHtml(a.doctor_name)}</div>
-        <small class="text-secondary">${escapeHtml(a.doctor_department)} &bull; ${escapeHtml(a.doctor_room)}</small>
+        <small class="text-muted">${escapeHtml(a.doctor_department)} - ${escapeHtml(a.doctor_room)}</small>
       </td>
       <td>${renderStatusBadge(a.status)}</td>
       <td class="text-end text-nowrap">
         ${a.status === 'Bekliyor' ? `
-          <button type="button" class="btn btn-sm btn-outline-success me-1" data-action="complete" data-id="${a.id}" title="Tamamlandı İşaretle">
-            <i class="bi bi-check-lg"></i>
-          </button>
-          <button type="button" class="btn btn-sm btn-outline-warning me-1" data-action="cancel" data-id="${a.id}" title="İptal Et">
-            <i class="bi bi-x-circle"></i>
-          </button>
+          <button type="button" class="btn btn-sm btn-outline-success me-1" data-action="complete" data-id="${a.id}">Tamamla</button>
+          <button type="button" class="btn btn-sm btn-outline-warning me-1" data-action="cancel" data-id="${a.id}">İptal</button>
         ` : ''}
-        <button type="button" class="btn btn-sm btn-outline-primary me-1" data-action="edit" data-id="${a.id}" title="Düzenle">
-          <i class="bi bi-pencil"></i>
-        </button>
-        <button type="button" class="btn btn-sm btn-outline-danger" data-action="delete" data-id="${a.id}" title="Sil">
-          <i class="bi bi-trash"></i>
-        </button>
+        <button type="button" class="btn btn-sm btn-outline-primary me-1" data-action="edit" data-id="${a.id}">Düzenle</button>
+        <button type="button" class="btn btn-sm btn-outline-danger" data-action="delete" data-id="${a.id}">Sil</button>
       </td>
     </tr>
   `).join('');
@@ -135,11 +125,11 @@ function renderTable() {
 function resetEditMode() {
   apptIdInput.value = '';
   form.reset();
-  dateInput.value = new Date().toISOString().slice(0, 10);
+  dateInput.value = getTodayDate();
   resetFormValidation(form);
   showInlineError('');
   formTitle.textContent = 'Yeni Randevu Oluştur';
-  submitBtn.innerHTML = '<i class="bi bi-calendar-plus me-1"></i>Randevuyu Kaydet';
+  submitBtn.textContent = 'Randevuyu Kaydet';
   cancelBtn.classList.add('d-none');
 }
 
@@ -154,7 +144,7 @@ function fillEditForm(appt) {
   resetFormValidation(form);
   showInlineError('');
   formTitle.textContent = 'Randevuyu Düzenle';
-  submitBtn.innerHTML = '<i class="bi bi-check2 me-1"></i>Randevuyu Güncelle';
+  submitBtn.textContent = 'Randevuyu Güncelle';
   cancelBtn.classList.remove('d-none');
 }
 
@@ -164,7 +154,7 @@ form.addEventListener('submit', async (e) => {
   e.preventDefault();
   showInlineError('');
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getTodayDate();
   const editingId = apptIdInput.value;
   let dateOk = true;
   if (!dateInput.value) {
@@ -175,14 +165,12 @@ form.addEventListener('submit', async (e) => {
     dateOk = clearFieldError(dateInput);
   }
 
-  const valid =
-    validateRequiredSelect(patientSelect, 'hasta') &
-    validateRequiredSelect(doctorSelect, 'doktor') &
-    dateOk &
-    validateRequiredSelect(timeSelect, 'saat') &
-    validateMinLength(complaintInput, 3, 'Başvuru Şikayeti');
+  const patientOk = validateRequiredSelect(patientSelect, 'hasta');
+  const doctorOk = validateRequiredSelect(doctorSelect, 'doktor');
+  const timeOk = validateRequiredSelect(timeSelect, 'saat');
+  const complaintOk = validateMinLength(complaintInput, 3, 'Başvuru Şikayeti');
 
-  if (!valid) return;
+  if (!patientOk || !doctorOk || !dateOk || !timeOk || !complaintOk) return;
 
   const payload = {
     patient_id: Number(patientSelect.value),
@@ -237,8 +225,7 @@ tbody.addEventListener('click', async (e) => {
   if (action === 'delete') {
     const confirmed = await askConfirmation({
       title: 'Randevuyu Sil',
-      message: `${appt.patient_name} hastasının ${appt.appointment_date} (${appt.appointment_time}) randevusunu silmek istiyor musunuz?`,
-      confirmText: 'Evet, Sil'
+      message: `${appt.patient_name} hastasının ${appt.appointment_date} (${appt.appointment_time}) randevusunu silmek istiyor musunuz?`
     });
     if (!confirmed) return;
 
@@ -259,5 +246,7 @@ filterForm.addEventListener('submit', (e) => {
 });
 filterStatus.addEventListener('change', loadAppointments);
 
-dateInput.value = new Date().toISOString().slice(0, 10);
-Promise.all([loadSelectOptions(), loadAppointments()]);
+if (enforcePageAuth('Randevuları görüntülemek ve yeni randevu oluşturmak için personel girişi yapmalısınız.')) {
+  dateInput.value = getTodayDate();
+  Promise.all([loadSelectOptions(), loadAppointments()]);
+}

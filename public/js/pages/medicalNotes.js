@@ -1,4 +1,4 @@
-import { apiRequest } from '../api/apiClient.js';
+import { apiRequest, enforcePageAuth } from '../api/apiClient.js';
 import {
   escapeHtml,
   resetFormValidation,
@@ -59,21 +59,18 @@ async function loadNotes() {
 function renderNotes() {
   if (notesCache.length === 0) {
     notesListEl.innerHTML = `
-      <div class="mt-empty-state border rounded-3">
-        <i class="bi bi-journal-x fs-3 d-block mb-2"></i>
-        Henüz eşleşen muayene notu bulunamadı.
-      </div>
+      <div class="empty-box border rounded">Henüz eşleşen muayene notu bulunamadı.</div>
     `;
     return;
   }
 
   notesListEl.innerHTML = notesCache.map((n) => `
-    <article class="border rounded-3 p-3 bg-white">
+    <article class="border rounded p-3 bg-white">
       <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
         <div>
           <h3 class="h6 fw-bold mb-0 text-primary">${escapeHtml(n.diagnosis)}</h3>
-          <small class="text-secondary">
-            <strong>${escapeHtml(n.patient_name)}</strong> (${escapeHtml(n.patient_identity_no)}) &bull;
+          <small class="text-muted">
+            <strong>${escapeHtml(n.patient_name)}</strong> (${escapeHtml(n.patient_identity_no)}) -
             ${escapeHtml(n.doctor_name)} (${escapeHtml(n.doctor_department)})
           </small>
         </div>
@@ -81,18 +78,14 @@ function renderNotes() {
           <span class="badge bg-light text-dark border me-1">
             ${escapeHtml(n.appointment_date)} ${escapeHtml(n.appointment_time)}
           </span>
-          <button type="button" class="btn btn-sm btn-outline-primary" data-action="edit" data-id="${n.id}" title="Düzenle">
-            <i class="bi bi-pencil"></i>
-          </button>
-          <button type="button" class="btn btn-sm btn-outline-danger" data-action="delete" data-id="${n.id}" title="Sil">
-            <i class="bi bi-trash"></i>
-          </button>
+          <button type="button" class="btn btn-sm btn-outline-primary" data-action="edit" data-id="${n.id}">Düzenle</button>
+          <button type="button" class="btn btn-sm btn-outline-danger" data-action="delete" data-id="${n.id}">Sil</button>
         </div>
       </div>
       <div class="small mb-1">
         <strong>Reçete / Tedavi:</strong> ${escapeHtml(n.prescription)}
       </div>
-      ${n.doctor_notes ? `<div class="small text-secondary mb-1"><strong>Doktor Notu:</strong> ${escapeHtml(n.doctor_notes)}</div>` : ''}
+      ${n.doctor_notes ? `<div class="small text-muted mb-1"><strong>Doktor Notu:</strong> ${escapeHtml(n.doctor_notes)}</div>` : ''}
       <div class="small text-muted">Kaydeden: ${escapeHtml(n.recorded_by)}</div>
     </article>
   `).join('');
@@ -104,7 +97,7 @@ function resetEditMode() {
   resetFormValidation(form);
   apptGroup.classList.remove('d-none');
   formTitle.textContent = 'Yeni Muayene Notu Ekle';
-  submitBtn.innerHTML = '<i class="bi bi-journal-check me-1"></i>Muayene Notunu Kaydet';
+  submitBtn.textContent = 'Muayene Notunu Kaydet';
   cancelBtn.classList.add('d-none');
 }
 
@@ -117,7 +110,7 @@ function fillEditForm(note) {
 
   resetFormValidation(form);
   formTitle.textContent = 'Muayene Notunu Güncelle';
-  submitBtn.innerHTML = '<i class="bi bi-check2 me-1"></i>Değişiklikleri Kaydet';
+  submitBtn.textContent = 'Değişiklikleri Kaydet';
   cancelBtn.classList.remove('d-none');
 }
 
@@ -127,13 +120,11 @@ form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const editingId = noteIdInput.value;
 
-  const apptValid = editingId ? true : validateRequiredSelect(apptSelect, 'randevu');
-  const valid =
-    apptValid &
-    validateMinLength(diagnosisInput, 3, 'Tanı / Teşhis') &
-    validateMinLength(prescriptionInput, 3, 'Reçete / Tedavi Planı');
+  const apptOk = editingId ? true : validateRequiredSelect(apptSelect, 'randevu');
+  const diagOk = validateMinLength(diagnosisInput, 3, 'Tanı / Teşhis');
+  const prescOk = validateMinLength(prescriptionInput, 3, 'Reçete / Tedavi Planı');
 
-  if (!valid) return;
+  if (!apptOk || !diagOk || !prescOk) return;
 
   const payload = {
     diagnosis: diagnosisInput.value.trim(),
@@ -172,8 +163,7 @@ notesListEl.addEventListener('click', async (e) => {
   if (btn.dataset.action === 'delete') {
     const confirmed = await askConfirmation({
       title: 'Muayene Notunu Sil',
-      message: `"${note.diagnosis}" başlıklı muayene notunu silmek istediğinizden emin misiniz?`,
-      confirmText: 'Evet, Sil'
+      message: `"${note.diagnosis}" başlıklı muayene notunu silmek istediğinizden emin misiniz?`
     });
     if (!confirmed) return;
 
@@ -193,4 +183,6 @@ filterForm.addEventListener('submit', (e) => {
   loadNotes();
 });
 
-Promise.all([loadEligibleAppointments(), loadNotes()]);
+if (enforcePageAuth('Muayene ve reçete notlarını görüntülemek ve eklemek için personel girişi yapmalısınız.')) {
+  Promise.all([loadEligibleAppointments(), loadNotes()]);
+}

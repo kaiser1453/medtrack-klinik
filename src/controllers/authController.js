@@ -1,13 +1,11 @@
 const bcrypt = require('bcryptjs');
 const { db } = require('../database/db');
-const { USER_ROLES } = require('../config/constants');
+const { REGISTERABLE_ROLES } = require('../config/constants');
 const { AppError } = require('../middleware/errorHandler');
 const { signToken } = require('../middleware/authMiddleware');
 const { requireText, requireEmail, requireEnum } = require('../utils/validators');
 
-/**
- * E-posta ve şifre ile personel girişi yapar.
- */
+// Personel girisi yapar
 function login(req, res, next) {
   try {
     const email = requireEmail(req.body.email);
@@ -40,9 +38,7 @@ function login(req, res, next) {
   }
 }
 
-/**
- * Yeni klinik personeli hesabı oluşturur.
- */
+// Yeni doktor veya personel hesabi acar
 function register(req, res, next) {
   try {
     const fullName = requireText(req.body.full_name, 'Ad Soyad', 3, 100);
@@ -53,7 +49,7 @@ function register(req, res, next) {
     }
 
     const role = req.body.role
-      ? requireEnum(req.body.role, USER_ROLES, 'Görev Rolü')
+      ? requireEnum(req.body.role, REGISTERABLE_ROLES, 'Görev Rolü')
       : 'personel';
     const title = req.body.title
       ? requireText(req.body.title, 'Ünvan', 2, 80)
@@ -89,9 +85,7 @@ function register(req, res, next) {
   }
 }
 
-/**
- * Aktif oturum sahibinin bilgilerini döner.
- */
+// Giris yapan kullanicinin bilgilerini dondurur
 function getMe(req, res) {
   res.json({
     success: true,
@@ -105,9 +99,7 @@ function getMe(req, res) {
   });
 }
 
-/**
- * Kayıtlı personelleri (şifre hash'i olmadan) listeler.
- */
+// Kayitli personelleri sifre olmadan listeler
 function listUsers(req, res, next) {
   try {
     const users = db.prepare(`

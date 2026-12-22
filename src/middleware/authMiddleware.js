@@ -80,9 +80,25 @@ function requireAuth(req, res, next) {
   next();
 }
 
+/**
+ * Yalnızca belirli rollere sahip kullanıcılara erişim izni verir.
+ */
+function requireRole(...allowedRoles) {
+  return (req, res, next) => {
+    if (!req.user) {
+      return next(new AppError('Bu işlem için oturum açmanız gerekiyor.', 401));
+    }
+    if (!allowedRoles.includes(req.user.role)) {
+      return next(new AppError('Bu işlemi gerçekleştirmek için yetkiniz bulunmuyor.', 403));
+    }
+    next();
+  };
+}
+
 module.exports = {
   signToken,
   verifyToken,
   optionalAuth,
-  requireAuth
+  requireAuth,
+  requireRole
 };
